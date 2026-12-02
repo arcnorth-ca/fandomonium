@@ -30,6 +30,8 @@ jobs:
         run: mkdir -p shots && python test/e2e.py
         env:
           SHOTS: shots
+          # Players with HTML in their names, guesses and report notes: none of it may become page markup.
+          EVIL: '1'
       - name: Play every player for themselves with six phones
         run: mkdir -p shots-ffa && python test/e2e.py
         env:

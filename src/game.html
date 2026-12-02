@@ -1158,7 +1158,7 @@ function quitAsk(){if(S.screen!=="play")return;pauseClock();const m=$("#modal");
  m.innerHTML=`<div class="mcard" role="dialog" aria-modal="true" aria-labelledby="mh"><h2 id="mh">End this game?</h2><p style="margin:0">Scores will be lost.</p><div><button class="go" data-a="quitY">End game</button><button class="ghost" data-a="quitN">Keep playing</button></div></div>`;m.querySelector(".ghost").focus();}
 
 /* ---------- phones ---------- */
-const PH={c:null,bi:0,room:"",players:{},vip:null,sent:{},status:"off",hb:0,gen:0};
+const PH={c:null,bi:0,room:"",players:Object.create(null),vip:null,sent:Object.create(null),status:"off",hb:0,gen:0};
 const ROOMCH="ABCDEFGHJKLMNPQRSTUVWXYZ";
 const TP=s=>NET.prefix+PH.room+"/"+s;
 const fresh=p=>Date.now()-p.seen<40000;
@@ -1176,15 +1176,16 @@ async function phonesStart(){if(PH.c||PH.status==="connecting")return;
  for(let i=0;i<urls.length;i++){const c=await NET.connectOne(urls[i]);if(gen!==PH.gen){if(c)c.end(true);return;}if(!c)continue;
   PH.c=c;PH.bi=o?0:i;PH.status="up";
   c.on("message",(t,b)=>{if(t!==TP("h"))return;let m;try{m=JSON.parse(b.toString());}catch(e){return;}onPhone(m);});
-  c.on("connect",()=>{PH.status="up";hello();PH.sent={};sync();lobbyUpd();});
+  c.on("connect",()=>{PH.status="up";hello();PH.sent=Object.create(null);sync();lobbyUpd();});
   c.on("offline",()=>{PH.status="connecting";lobbyUpd();});
   c.subscribe(TP("h"),{qos:1});hello();clearInterval(PH.hb);PH.hb=setInterval(hello,30000);
   lobbyUpd();sync();return;}
  PH.status="fail";lobbyUpd();}
 function hello(){if(PH.c)PH.c.publish(TP("hello"),JSON.stringify({room:PH.room,ts:Date.now(),title:"Fandomonium"}),{qos:1,retain:true});}
 function phonesStop(){PH.gen++;clearInterval(PH.hb);if(PH.c){const c=PH.c;try{c.publish(TP("hello"),"",{qos:1,retain:true});}catch(e){}setTimeout(()=>{try{c.end(true);}catch(e){}},500);}
- PH.c=null;PH.status="off";PH.players={};PH.vip=null;PH.sent={};PH.room="";}
-function onPhone(m){if(!m||!m.pid)return;NET.log("from phone",m.t);const pid=String(m.pid).slice(0,40);let p=PH.players[pid];
+ PH.c=null;PH.status="off";PH.players=Object.create(null);PH.vip=null;PH.sent=Object.create(null);PH.room="";}
+// Phone ids are short letters and digits. Anything else (an object, "__proto__", 5,000 characters) is someone messing about: ignore it.
+function onPhone(m){if(!m||typeof m!=="object"||typeof m.pid!=="string"||!/^[a-z0-9]{4,40}$/.test(m.pid))return;NET.log("from phone",m.t);const pid=m.pid;let p=PH.players[pid];
  if(m.t==="join"){if(!p)p=PH.players[pid]={name:"",team:null,seen:0,joined:Date.now()};
   p.name=String(m.name||"Player").trim().slice(0,16)||"Player";p.seen=Date.now();
   const t=Number(m.team);if(!S.ffa&&!validTeam(p.team))p.team=validTeam(t)?t:emptiest();

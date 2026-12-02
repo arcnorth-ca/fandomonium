@@ -15,6 +15,12 @@ BROKER = os.environ.get('BROKER')
 CHROME = os.environ.get('CHROME')
 FFA = os.environ.get('FFA') == '1'
 NAMES = ['Matt', 'Sam', 'Jo', 'Alex', 'Riley', 'Kim'] if FFA else ['Matt', 'Sam', 'Jo']
+# EVIL=1: players with HTML in their names, typed guesses and report notes. Nothing they send may turn into page markup.
+EVIL = os.environ.get('EVIL') == '1'
+if EVIL:
+    NAMES = ['<u id=inj1>M</u>', '"><i id=inj2>', '<b id=inj3>S</b>'] + (['Alex', 'Riley', 'Kim'] if FFA else [])
+PAYLOAD = '<img src=x onerror="window.__pwn=9" id=inj9>' if EVIL else 'wrong guess'
+PROBE = "new MutationObserver(()=>{const e=document.querySelector('[id^=inj]');if(e&&!window.__inj)window.__inj=(e.parentElement&&e.parentElement.className||'')+' > '+e.outerHTML.slice(0,60);}).observe(document,{childList:true,subtree:true})"
 
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT))
 srv.RequestHandlerClass.log_message = lambda *a: None
@@ -30,6 +36,7 @@ def shot(page, name):
 
 
 def watch(page, tag):
+    page.add_init_script(PROBE)
     page.on('pageerror', lambda e: errors.append(f'{tag}: {e}'))
     page.on('console', lambda m: m.type == 'error' and errors.append(f'{tag} console: {m.text}'))
     page.on('console', lambda m: '[fdm]' in m.text and trace.append(f'{time.strftime("%H:%M:%S")} {tag} {m.text}'))
@@ -131,7 +138,7 @@ def act(tv, phones, vs, i, p, v, buzzed):
     elif v == 'next' and not rep_done and p.query_selector('.repbox'):
         rep_done.append(1)
         p.click('.repbox summary', timeout=3000)
-        p.fill('#repn', 'test report from a phone', timeout=3000)
+        p.fill('#repn', PAYLOAD if EVIL else 'test report from a phone', timeout=3000)
         p.click('.repbox button', timeout=3000)
         tv.wait_for_timeout(800)
         log.append('report from a phone saved on the TV: ' + str(tv.evaluate("JSON.parse(localStorage.getItem('fs-reports')||'[]').some(r=>r.note==='test report from a phone')")))
@@ -163,7 +170,7 @@ def act(tv, phones, vs, i, p, v, buzzed):
         log.append('sabotage from a phone: ' + tv.inner_text('.sabtag').replace('\n', ' / ')[:90])
     elif v == 'type':
         shot(tv, 'tv-typing')
-        p.fill('#ta', 'wrong guess', timeout=3000)
+        p.fill('#ta', PAYLOAD[:60], timeout=3000)
         p.click('#tf button', timeout=3000)
     return buzzed
 
@@ -261,10 +268,19 @@ with sync_playwright() as pw:
     ended = all(view(p) == 'end' for p in phones)
     if not ended:
         dump(tv, phones)
+    injected = []
+    if EVIL:
+        tv.evaluate("__fsEval('reports();0')"); tv.wait_for_timeout(800)  # the notes show up here
+        shot(tv, 'tv-reports')
+        for tag, pg in [('TV', tv)] + [(f'phone {n}', p) for n, p in enumerate(phones)]:
+            hit = pg.evaluate("[window.__inj||'', window.__pwn||'']")
+            if any(hit): injected.append(f'{tag}: {hit}')
+        log.append('names on the TV: ' + ' | '.join(tv.evaluate("JSON.parse(localStorage.getItem('fs-reports')||'[]').map(r=>r.by+': '+r.note)")[:4]))
+        log.append('markup from players turned into page elements: ' + ('; '.join(injected) if injected else 'never'))
     browser.close()
 
 print('\n'.join(log))
 print('errors:', errors or 'none')
-ok = ended and not errors and {'cat', 'mc', 'buzz', 'dod', 'rapid', 'hilo'} <= seen
+ok = ended and not errors and not injected and {'cat', 'mc', 'buzz', 'dod', 'rapid', 'hilo'} <= seen
 print('RESULT:', 'PASS' if ok else 'FAIL')
 sys.exit(0 if ok else 1)

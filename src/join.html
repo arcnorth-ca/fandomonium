@@ -170,6 +170,7 @@ function attach(c){P.c=c;$("#roomline").hidden=false;$("#roomcode").textContent=
  c.on("message",(tp,b)=>{const s=b.toString();
   if(tp===T("hello")){if(!s)ended();return;}
   if(tp!==T("p/"+P.pid))return;let v;try{v=JSON.parse(s);}catch(e){return;}
+  if(!v||typeof v!=="object"||typeof v.v!=="string")return;
   if(v.v==="rejoin"){sendJoin();return;}
   NET.log("view",v.v);
   // A repeat of the screen we already show (the relay can deliver twice): just resync the countdown.
