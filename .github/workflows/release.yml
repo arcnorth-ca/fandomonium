@@ -1,9 +1,10 @@
-name: Windows and Mac build
+name: Windows, Mac and Linux build
 
 # Publish a release on GitHub (Releases > Draft a new release, tag like v1.1.0)
-# and this builds Fandomonium.exe on Windows and Fandomonium.dmg on a Mac, and attaches both to that release.
-# If a release ever ends up without its files, run this by hand (Actions > Windows and Mac build > Run workflow) with its tag.
-# Run it by hand with no tag to just build and test both apps; the files are kept with the run instead.
+# and this builds Fandomonium.exe on Windows, Fandomonium.dmg on a Mac, and Fandomonium.AppImage and
+# Fandomonium.deb on Linux, and attaches them all to that release.
+# If a release ever ends up without its files, run this by hand (Actions > Windows, Mac and Linux build > Run workflow) with its tag.
+# Run it by hand with no tag to just build and test the apps; the files are kept with the run instead.
 on:
   release:
     types: [published]
@@ -99,3 +100,52 @@ jobs:
         with:
           name: Fandomonium-mac
           path: release/Fandomonium.dmg
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The AppImage runs on almost any distro with nothing to install; the .deb adds Fandomonium
+      # to the app menu on Ubuntu, Debian, Mint and Pop!_OS.
+      - run: npm run dist:linux
+      - name: Check the Linux apps open
+        timeout-minutes: 5
+        run: |
+          set -x
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb >/dev/null
+          mkdir -p smoke
+          CLIP=$(ls web/voice | head -1)
+          chmod +x release/Fandomonium.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 FS_SMOKE=$PWD/smoke/appimage.png FS_SMOKE_AUDIO=$CLIP xvfb-run -a release/Fandomonium.AppImage 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/appimage.txt
+          sudo apt-get install -y -qq ./release/Fandomonium.deb >/dev/null
+          FS_SMOKE=$PWD/smoke/deb-live.png FS_URL=https://matthewsleclair-hue.github.io/fandomonium/play/ xvfb-run -a fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/deb.txt
+          grep -q '"intro":true' smoke/appimage.txt
+          grep -q '"errs":\[\]' smoke/appimage.txt
+          grep -q '"audio":"ok' smoke/appimage.txt
+          grep -q 'LOAD live' smoke/deb.txt
+          grep -q '"intro":true' smoke/deb.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: linux-check
+          path: smoke
+      - name: Attach to release
+        if: env.TAG != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" release/Fandomonium.AppImage release/Fandomonium.deb --clobber
+      - name: Keep the test build
+        if: env.TAG == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: Fandomonium-linux
+          path: |
+            release/Fandomonium.AppImage
+            release/Fandomonium.deb

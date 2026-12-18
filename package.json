@@ -2,6 +2,7 @@
   "name": "fandomonium",
   "version": "1.9.1",
   "description": "Movie, TV and anime trivia party game for 2 to 4 teams on one screen",
+  "desktopName": "fandomonium.desktop",
   "main": "main.js",
   "scripts": {
     "web": "node build-web.js",
@@ -9,7 +10,8 @@
     "start": "node build-web.js && electron .",
     "dist": "node build-web.js && electron-builder --win portable --x64 --publish never",
     "test": "node build-site.js && python3 test/e2e.py",
-    "dist:mac": "node build-web.js && electron-builder --mac dmg --universal --publish never"
+    "dist:mac": "node build-web.js && electron-builder --mac dmg --universal --publish never",
+    "dist:linux": "node build-web.js && electron-builder --linux AppImage deb --publish never"
   },
   "keywords": [],
   "author": "Matthew",
@@ -91,6 +93,41 @@
           "path": "/Applications"
         }
       ]
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Game",
+      "executableName": "fandomonium",
+      "synopsis": "Fandom trivia game show for your TV, with phones as buzzers",
+      "description": "Movie, TV, anime and video game trivia for teams around one screen, with phones as controllers.",
+      "maintainer": "Matthew <matthewsleclair-hue@users.noreply.github.com>",
+      "vendor": "Matthew",
+      "syncDesktopName": true
+    },
+    "appImage": {
+      "artifactName": "Fandomonium.AppImage"
+    },
+    "deb": {
+      "artifactName": "Fandomonium.deb",
+      "packageCategory": "games",
+      "priority": "optional"
     }
   },
   "repository": {
