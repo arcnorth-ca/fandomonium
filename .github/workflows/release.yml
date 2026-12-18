@@ -78,7 +78,7 @@ jobs:
           mkdir -p smoke
           CLIP=$(ls web/voice | head -1)
           FS_SMOKE=$PWD/smoke/mac-builtin.png FS_SMOKE_AUDIO=$CLIP /tmp/Fandomonium.app/Contents/MacOS/Fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/builtin.txt
-          FS_SMOKE=$PWD/smoke/mac-live.png FS_URL=https://matthewsleclair-hue.github.io/fandomonium/play/ /tmp/Fandomonium.app/Contents/MacOS/Fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/live.txt
+          FS_SMOKE=$PWD/smoke/mac-live.png FS_URL=https://fandomonium.arcnorth.ca/play/ /tmp/Fandomonium.app/Contents/MacOS/Fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/live.txt
           grep -q '"intro":true' smoke/builtin.txt
           grep -q '"errs":\[\]' smoke/builtin.txt
           grep -q '"audio":"ok' smoke/builtin.txt
@@ -125,7 +125,7 @@ jobs:
           chmod +x release/Fandomonium.AppImage
           APPIMAGE_EXTRACT_AND_RUN=1 FS_SMOKE=$PWD/smoke/appimage.png FS_SMOKE_AUDIO=$CLIP xvfb-run -a release/Fandomonium.AppImage 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/appimage.txt
           sudo apt-get install -y -qq ./release/Fandomonium.deb >/dev/null
-          FS_SMOKE=$PWD/smoke/deb-live.png FS_URL=https://matthewsleclair-hue.github.io/fandomonium/play/ xvfb-run -a fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/deb.txt
+          FS_SMOKE=$PWD/smoke/deb-live.png FS_URL=https://fandomonium.arcnorth.ca/play/ xvfb-run -a fandomonium 2>&1 | grep -E '^(LOAD|SMOKE)' | tee smoke/deb.txt
           grep -q '"intro":true' smoke/appimage.txt
           grep -q '"errs":\[\]' smoke/appimage.txt
           grep -q '"audio":"ok' smoke/appimage.txt

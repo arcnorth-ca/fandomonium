@@ -925,7 +925,7 @@ function repCopy(){const t=repText();const done=()=>toast("Copied. Paste it wher
  try{navigator.clipboard.writeText(t).then(done,()=>fallback());}catch(e){fallback();}
  function fallback(){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done();}catch(e){toast("Couldn’t copy here");}ta.remove();}}
 function repIssue(){const body=("Questions reported during game nights:\n\n"+repText()).slice(0,6000);
- window.open("https://github.com/matthewsleclair-hue/fandomonium/issues/new?title="+encodeURIComponent("Reported questions")+"&body="+encodeURIComponent(body),"_blank","noopener");}
+ window.open("https://github.com/arcnorth-ca/fandomonium/issues/new?title="+encodeURIComponent("Reported questions")+"&body="+encodeURIComponent(body),"_blank","noopener");}
 
 /* ---------- who did what, for the awards ---------- */
 // An actor is a phone player ("p:<id>") or, for keyboard and on-screen play, a team ("t:<n>").

@@ -3,7 +3,7 @@ const path = require('path');
 
 // The app plays the latest game from the website, so every update reaches it without a new download.
 // Offline, or if the website can't be reached, it plays the copy built into the app.
-const LIVE = process.env.FS_URL || 'https://matthewsleclair-hue.github.io/fandomonium/play/';
+const LIVE = process.env.FS_URL || 'https://fandomonium.arcnorth.ca/play/';
 const LOCAL = path.join(__dirname, 'web', 'index.html');
 
 // Sounds can play straight away, without waiting for a first click.

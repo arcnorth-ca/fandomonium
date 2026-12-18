@@ -8,7 +8,7 @@ const NET={
   // a relay that connects but doesn't deliver would show a room code nobody can join.
   brokers:["wss://broker.emqx.io:8084/mqtt"],
   prefix:"fandomonium/v1/",
-  joinUrl:"https://matthewsleclair-hue.github.io/fandomonium/join/",
+  joinUrl:"https://fandomonium.arcnorth.ca/join/",
   // ?broker=ws://... points both sides at a test relay
   override(){try{return new URLSearchParams(location.search).get("broker")||null;}catch(e){return null;}},
   // ?debug in the page address logs relay activity to the browser console

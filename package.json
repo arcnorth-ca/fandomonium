@@ -1,6 +1,6 @@
 {
   "name": "fandomonium",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "description": "Movie, TV and anime trivia party game for 2 to 4 teams on one screen",
   "desktopName": "fandomonium.desktop",
   "main": "main.js",
@@ -132,7 +132,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/matthewsleclair-hue/fandomonium.git"
+    "url": "https://github.com/arcnorth-ca/fandomonium.git"
   },
-  "homepage": "https://matthewsleclair-hue.github.io/fandomonium/"
+  "homepage": "https://fandomonium.arcnorth.ca/"
 }

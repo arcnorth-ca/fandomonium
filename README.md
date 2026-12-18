@@ -6,7 +6,7 @@ Movie, TV and anime trivia for 2 to 4 teams (or up to 8 players, each for themse
 - **TV:** Friends, The Office, Stranger Things, Game of Thrones
 - **Anime and games:** Pokémon, One Piece, Naruto, Attack on Titan, Mario, Zelda
 
-**[Play in your browser](https://matthewsleclair-hue.github.io/fandomonium/play/)** · **[Download for Windows](https://github.com/matthewsleclair-hue/fandomonium/releases/latest/download/Fandomonium.exe)** · **[Download for Mac](https://github.com/matthewsleclair-hue/fandomonium/releases/latest/download/Fandomonium.dmg)** · **[Website](https://matthewsleclair-hue.github.io/fandomonium/)**
+**[Play in your browser](https://fandomonium.arcnorth.ca/play/)** · **[Download for Windows](https://github.com/arcnorth-ca/fandomonium/releases/latest/download/Fandomonium.exe)** · **[Download for Mac](https://github.com/arcnorth-ca/fandomonium/releases/latest/download/Fandomonium.dmg)** · **[Download for Linux](https://github.com/arcnorth-ca/fandomonium/releases/latest/download/Fandomonium.AppImage)** · **[Website](https://fandomonium.arcnorth.ca/)**
 
 ![A Harry Potter question answered correctly for 200 points](docs/screenshots/answered.webp)
 
@@ -164,6 +164,7 @@ npm install
 npm start        # play it in a window
 npm run dist     # build release/Fandomonium.exe
 npm run dist:mac # build release/Fandomonium.dmg (on a Mac)
+npm run dist:linux # build release/Fandomonium.AppImage and release/Fandomonium.deb (on Linux)
 npm run site     # build the website into site/
 ```
 
@@ -179,16 +180,18 @@ To test phones without the internet, run a local relay with `node test/broker.js
 | `src/join.html` | The phone controller |
 | `src/net.js` | The realtime relay connection shared by the TV and phones |
 | `site-src/index.html` | The website's landing page |
-| `main.js` | The Electron window for the Windows and Mac apps |
+| `main.js` | The Electron window for the Windows, Mac and Linux apps |
 | `build-web.js`, `build-site.js` | Inline the fonts, questions and show content, assemble the site |
 
-Pushing to `main` rebuilds and deploys the website and runs the phone test over the real relays. Publishing a release on GitHub (Releases, then Draft a new release, with a tag like `v1.1.0`) builds `Fandomonium.exe` on Windows and `Fandomonium.dmg` on a Mac and attaches both to that release. Running that workflow by hand without a tag just builds and tests both apps, including opening the Mac app on a real Mac.
+Pushing to `main` rebuilds and deploys the website and runs the phone test over the real relays. Publishing a release on GitHub (Releases, then Draft a new release, with a tag like `v1.1.0`) builds `Fandomonium.exe` on Windows, `Fandomonium.dmg` on a Mac, and `Fandomonium.AppImage` and `Fandomonium.deb` on Linux, and attaches them all to that release. Running that workflow by hand without a tag just builds and tests the apps, including opening each one on its own system.
 
-## The Windows and Mac apps
+## The Windows, Mac and Linux apps
 
 The Mac download is one `.dmg` that runs on Apple silicon and Intel Macs with macOS 13 Ventura or later. Open it and drag Fandomonium into Applications.
 
-Both apps play the latest version of the game from the website, so every change pushed to GitHub reaches it the next time it opens, with no new download. Without internet, or if the website can't be reached, it plays the copy built into the app and says so. A new download is only needed when the app itself changes (`main.js`).
+On Linux, the `.AppImage` runs on most 64-bit distros with nothing to install: make it executable (right-click, Properties, Allow executing as program, or `chmod +x Fandomonium.AppImage`) and double-click it. On Ubuntu, Debian, Mint or Pop!_OS, the `.deb` installs Fandomonium in the app menu instead (`sudo apt install ./Fandomonium.deb`).
+
+All three apps play the latest version of the game from the website, so every change pushed to GitHub reaches it the next time it opens, with no new download. Without internet, or if the website can't be reached, it plays the copy built into the app and says so. A new download is only needed when the app itself changes (`main.js`).
 
 ## Notes
 
